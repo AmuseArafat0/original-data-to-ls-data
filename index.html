@@ -271,17 +271,20 @@
           <strong>Everything else is auto-detected from your CSVs</strong>
           <p>Zoom Webinar ID → from <code>zoomads</code> column<br/>
           Meeting ID → from <code>zoomid</code> column<br/>
-          Country Code → from <code>CountryCode</code> column (per row)<br/>
+          Country Code → from <code>CountryCode</code> / <code>country_code</code> (per row)<br/>
           Output auto-splits at <strong>25,000 rows</strong> per file</p>
         </div>
       </div>
       <span class="help-toggle" onclick="toggleHelp()">🌸 How does this work?</span>
       <div class="help-box" id="helpBox">
-        <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Input columns used:</strong><br/>
+        <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Input columns used (old format):</strong><br/>
         &nbsp;&nbsp;<span style="color:var(--sakura-deep)">Phone</span> + <span style="color:var(--sakura-deep)">CountryCode</span> → <code>'+91-9876543210</code><br/>
         &nbsp;&nbsp;<span style="color:var(--sakura-deep)">emailid</span> → passed through as-is<br/>
         &nbsp;&nbsp;<span style="color:var(--sakura-deep)">zoomads</span> → base URL + suffix = full webinar link<br/>
         &nbsp;&nbsp;<span style="color:var(--sakura-deep)">zoomid</span> → cleaned numeric meeting ID<br/><br/>
+        <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">New format:</strong><br/>
+        &nbsp;&nbsp;number_without_country_code (else phone_number) + country_code<br/>
+        &nbsp;&nbsp;emailid, zoomads, zoomid as above · other columns ignored<br/><br/>
         <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Multi-file merge:</strong><br/>
         &nbsp;&nbsp;Upload multiple CSVs → all rows merged together<br/>
         &nbsp;&nbsp;Duplicates removed by phone number<br/>
@@ -311,7 +314,7 @@
         <input type="file" accept=".csv" id="csvFileDrop" multiple onchange="handleFileInputChange(event)"/>
         <span class="upload-emoji">🌸</span>
         <h3>Drop CSV files here, or click to browse</h3>
-        <p>Select multiple files at once &middot; Required: Phone &middot; emailid &middot; zoomads &middot; zoomid &middot; CountryCode</p>
+        <p>Select multiple files at once &middot; Old or new format &middot; detected automatically</p>
       </div>
 
       <!-- File list -->
@@ -427,7 +430,7 @@
             renderFileItem(file.name, null, result.error, true);
           } else {
             fileEntries.push({ name: file.name, rows: result.rows, headers: result.headers });
-            renderFileItem(file.name, result.rows.length, null, false);
+            renderFileItem(file.name, result.rows.length, null, false, result.format);
             autoDetectConfig(result.rows, result.headers);
             refreshUI();
           }
@@ -441,14 +444,24 @@
       const lines = text.split(/\r\n|\r|\n/).filter(l => l.trim());
       if (lines.length < 2) return { error: "File is empty" };
       const headers = parseCSVLine(lines[0]).map(h => h.trim());
-      const missing = ["Phone","emailid"].filter(c => !headers.includes(c));
+      // Two input formats are accepted:
+      //   old: Phone, emailid, zoomads, zoomid, CountryCode
+      //   new: number_without_country_code / phone_number, emailid, zoomads, zoomid, country_code
+      const isNew = !headers.includes("Phone") &&
+        (headers.includes("number_without_country_code") || headers.includes("phone_number"));
+      const required = isNew ? ["emailid"] : ["Phone","emailid"];
+      const missing = required.filter(c => !headers.includes(c));
       if (missing.length) return { error: "Missing columns: " + missing.join(", ") };
       const rows = lines.slice(1).map(l => {
         const vals = parseCSVLine(l), obj = {};
         headers.forEach((h, i) => { obj[h] = (vals[i] || "").trim(); });
+        if (isNew) {
+          obj["Phone"] = obj["number_without_country_code"] || obj["phone_number"] || "";
+          obj["CountryCode"] = obj["country_code"] || "";
+        }
         return obj;
       }).filter(r => Object.values(r).some(v => v));
-      return { headers, rows };
+      return { headers, rows, format: isNew ? "New format" : "Old format" };
     }
 
     function parseCSVLine(line) {
@@ -477,7 +490,7 @@
     }
 
     // ── File item rendering ──
-    function renderFileItem(name, rowCount, errorMsg, isError) {
+    function renderFileItem(name, rowCount, errorMsg, isError, format) {
       const list = document.getElementById("fileList");
       const itemId = "fi_" + name.replace(/[^a-z0-9]/gi, "_");
       if (document.getElementById(itemId)) return; // already exists
@@ -490,10 +503,11 @@
         '<span class="fi-icon">' + (isError ? "❌" : "✅") + '</span>' +
         '<div class="fi-info">' +
           '<span class="fi-name" title="' + name + '">🌸 ' + shortName + '</span>' +
-          (rowCount !== null ? '<span class="fi-meta">' + rowCount.toLocaleString() + ' rows loaded</span>' : '') +
+          (rowCount !== null ? '<span class="fi-meta">' + rowCount.toLocaleString() + ' rows loaded' + (format ? ' · ' + format : '') + '</span>' : '') +
           (errorMsg ? '<span class="fi-meta err-meta">' + errorMsg + '</span>' : '') +
         '</div>' +
-        (!isError ? '<button class="fi-remove" onclick="removeFile(\'' + CSS.escape(name) + '\', \'' + itemId + '\')">✕ Remove</button>' : '');
+        (!isError ? '<button class="fi-remove">✕ Remove</button>' : '');
+      if (!isError) el.querySelector(".fi-remove").addEventListener("click", () => removeFile(name, itemId));
       list.appendChild(el);
     }
 
@@ -509,6 +523,8 @@
         document.getElementById("convertBtn").disabled = true;
         document.getElementById("exportBtnLabel").textContent = "Export Merged CSV(s) \u00a0\u2193";
         document.getElementById("uploadAlert").innerHTML = "";
+        document.getElementById("zoomSuffix").value = "";
+        document.getElementById("zoomMeetingId").value = "";
       }
     }
 
@@ -517,8 +533,9 @@
       const seen = new Set(), out = [];
       fileEntries.forEach(fe => {
         fe.rows.forEach(row => {
-          const key = (row["Phone"] || "").replace(/[^0-9]/g, "");
-          if (!key || seen.has(key)) return;
+          if (!(row["Phone"] || "").replace(/[^0-9]/g, "")) return;
+          const key = formatPhone(row["Phone"], row["CountryCode"] || row["countrycode"]);
+          if (seen.has(key)) return;
           seen.add(key);
           out.push(row);
         });
