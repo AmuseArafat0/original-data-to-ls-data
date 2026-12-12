@@ -277,9 +277,9 @@
       <label>Output Format</label>
       <div class="mode-switch">
         <button type="button" class="mode-btn" id="modeOld" onclick="setMode('old')"><strong>Old format</strong><span>4 columns · +CC phone · full Zoom link</span></button>
-        <button type="button" class="mode-btn" id="modeNew" onclick="setMode('new')"><strong>New format</strong><span>All columns, same as the new merged file</span></button>
+        <button type="button" class="mode-btn" id="modeNew" onclick="setMode('new')"><strong>New format</strong><span>All columns · full Zoom link</span></button>
       </div>
-      <div id="baseUrlWrap">
+      <div>
         <label>Zoom Webinar Base URL &nbsp;🔒</label>
         <input type="text" id="baseUrl" value="https://zoom.us/webinar/register/" readonly style="cursor:default;opacity:0.7;background:#f7eef5;box-shadow:none;"/>
       </div>
@@ -294,8 +294,9 @@
           Output auto-splits at <strong>25,000 rows</strong> per file</p>
           </div>
           <div class="only-new">
-          <strong>Your columns are exported as they are</strong>
-          <p>Values are not reformatted<br/>
+          <strong>All your columns are kept</strong>
+          <p><code>zoomads</code> → base URL + ID = full webinar link<br/>
+          Other values are not reformatted<br/>
           Blank rows are removed<br/>
           Duplicates removed by <code>phone_number</code><br/>
           Output auto-splits at <strong>25,000 rows</strong> per file</p>
@@ -321,7 +322,9 @@
         <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Input:</strong><br/>
         &nbsp;&nbsp;CSVs in the new layout. <span style="color:var(--sakura-deep)">phone_number</span> and <span style="color:var(--sakura-deep)">emailid</span> are required.<br/><br/>
         <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Output:</strong><br/>
-        &nbsp;&nbsp;Every column in the same order, values unchanged apart from trimmed spaces<br/>
+        &nbsp;&nbsp;Every column in the same order<br/>
+        &nbsp;&nbsp;<span style="color:var(--sakura-deep)">zoomads</span> → base URL + ID = full webinar link<br/>
+        &nbsp;&nbsp;Other values unchanged apart from trimmed spaces<br/>
         &nbsp;&nbsp;Multiple files merged, first copy of each phone kept<br/>
         &nbsp;&nbsp;Rows without a phone number are dropped
         </div>
@@ -546,7 +549,6 @@
       document.getElementById("modeNew").classList.toggle("active", mode === "new");
       document.querySelectorAll(".only-old").forEach(el => el.style.display = mode === "old" ? "" : "none");
       document.querySelectorAll(".only-new").forEach(el => el.style.display = mode === "new" ? "" : "none");
-      document.getElementById("baseUrlWrap").style.display = mode === "old" ? "" : "none";
       document.getElementById("requiredHint").textContent = "Select multiple files at once · Required: " +
         (mode === "old" ? "Phone · emailid · zoomads · zoomid · CountryCode" : "phone_number · emailid (all other columns are kept)");
       rebuild();
@@ -623,7 +625,18 @@
       return [...new Set(fileEntries.flatMap(fe => fe.headers))];
     }
 
-    function outputRow(row) { return mode === "old" ? convertRow(row) : row; }
+    function zoomLink(value) {
+      let base = document.getElementById("baseUrl").value.trim();
+      if (!base.endsWith("/")) base += "/";
+      let suffix = value || document.getElementById("zoomSuffix").value.trim();
+      if (suffix.startsWith("http")) { const p = suffix.split("/register/"); if (p.length < 2) return suffix; suffix = p[1]; }
+      return suffix ? base + suffix : "";
+    }
+
+    function outputRow(row) {
+      if (mode === "old") return convertRow(row);
+      return "zoomads" in row ? { ...row, zoomads: zoomLink(row["zoomads"]) } : row;
+    }
 
     function outputName(part, parts) {
       const d = new Date(), two = n => String(n).padStart(2, "0");
