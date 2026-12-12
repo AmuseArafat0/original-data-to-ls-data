@@ -295,7 +295,7 @@
           </div>
           <div class="only-new">
           <strong>All your columns are kept</strong>
-          <p><code>phone_number</code> → +91-6289572538<br/>
+          <p><code>phone_number</code> → '+91-6289572538<br/>
           <code>zoomads</code> → base URL + ID = full webinar link<br/>
           Other values are not reformatted<br/>
           Blank rows are removed<br/>
@@ -324,7 +324,7 @@
         &nbsp;&nbsp;CSVs in the new layout. <span style="color:var(--sakura-deep)">phone_number</span> and <span style="color:var(--sakura-deep)">emailid</span> are required.<br/><br/>
         <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Output:</strong><br/>
         &nbsp;&nbsp;Every column in the same order<br/>
-        &nbsp;&nbsp;<span style="color:var(--sakura-deep)">phone_number</span> → +91-6289572538<br/>
+        &nbsp;&nbsp;<span style="color:var(--sakura-deep)">phone_number</span> → '+91-6289572538<br/>
         &nbsp;&nbsp;<span style="color:var(--sakura-deep)">zoomads</span> → base URL + ID = full webinar link<br/>
         &nbsp;&nbsp;Other values unchanged apart from trimmed spaces<br/>
         &nbsp;&nbsp;Multiple files merged, first copy of each phone kept<br/>
@@ -638,7 +638,7 @@
 
     function outputRow(row) {
       if (mode === "old") return convertRow(row);
-      const out = { ...row, phone_number: formatPhone(row["number_without_country_code"] || row["phone_number"], row["country_code"]).slice(1) };
+      const out = { ...row, phone_number: formatPhone(row["number_without_country_code"] || row["phone_number"], row["country_code"]) };
       if ("zoomads" in row) out.zoomads = zoomLink(row["zoomads"]);
       return out;
     }
