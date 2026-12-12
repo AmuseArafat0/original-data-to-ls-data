@@ -277,7 +277,7 @@
       <label>Output Format</label>
       <div class="mode-switch">
         <button type="button" class="mode-btn" id="modeOld" onclick="setMode('old')"><strong>Old format</strong><span>4 columns · +CC phone · full Zoom link</span></button>
-        <button type="button" class="mode-btn" id="modeNew" onclick="setMode('new')"><strong>New format</strong><span>All columns · full Zoom link</span></button>
+        <button type="button" class="mode-btn" id="modeNew" onclick="setMode('new')"><strong>New format</strong><span>All columns · +CC phone · full Zoom link</span></button>
       </div>
       <div>
         <label>Zoom Webinar Base URL &nbsp;🔒</label>
@@ -295,7 +295,8 @@
           </div>
           <div class="only-new">
           <strong>All your columns are kept</strong>
-          <p><code>zoomads</code> → base URL + ID = full webinar link<br/>
+          <p><code>phone_number</code> → +91-6289572538<br/>
+          <code>zoomads</code> → base URL + ID = full webinar link<br/>
           Other values are not reformatted<br/>
           Blank rows are removed<br/>
           Duplicates removed by <code>phone_number</code><br/>
@@ -323,6 +324,7 @@
         &nbsp;&nbsp;CSVs in the new layout. <span style="color:var(--sakura-deep)">phone_number</span> and <span style="color:var(--sakura-deep)">emailid</span> are required.<br/><br/>
         <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Output:</strong><br/>
         &nbsp;&nbsp;Every column in the same order<br/>
+        &nbsp;&nbsp;<span style="color:var(--sakura-deep)">phone_number</span> → +91-6289572538<br/>
         &nbsp;&nbsp;<span style="color:var(--sakura-deep)">zoomads</span> → base URL + ID = full webinar link<br/>
         &nbsp;&nbsp;Other values unchanged apart from trimmed spaces<br/>
         &nbsp;&nbsp;Multiple files merged, first copy of each phone kept<br/>
@@ -599,7 +601,8 @@
       fileEntries.forEach(fe => {
         const col = phoneColumn(fe.headers);
         fe.rows.forEach(row => {
-          const key = (row[col] || "").replace(/[^0-9]/g, "");
+          let key = (row[col] || "").replace(/[^0-9]/g, "");
+          if (key && mode === "new") key = formatPhone(key, row["country_code"]);
           if (!key || seen.has(key)) return;
           seen.add(key);
           out.push(row);
@@ -635,7 +638,9 @@
 
     function outputRow(row) {
       if (mode === "old") return convertRow(row);
-      return "zoomads" in row ? { ...row, zoomads: zoomLink(row["zoomads"]) } : row;
+      const out = { ...row, phone_number: formatPhone(row["number_without_country_code"] || row["phone_number"], row["country_code"]).slice(1) };
+      if ("zoomads" in row) out.zoomads = zoomLink(row["zoomads"]);
+      return out;
     }
 
     function outputName(part, parts) {
