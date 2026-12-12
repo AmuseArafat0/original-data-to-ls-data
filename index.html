@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>LS Data Formatter 🌸 v3</title>
+  <title>LS Data Formatter 🌸 v2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23fdf6f0'/%3E%3Cellipse cx='32' cy='16' rx='7' ry='13' fill='%23f4a7b9' opacity='0.9' transform='rotate(0 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='7' ry='13' fill='%23e05a7a' opacity='0.85' transform='rotate(72 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='7' ry='13' fill='%23f4a7b9' opacity='0.9' transform='rotate(144 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='7' ry='13' fill='%23e05a7a' opacity='0.85' transform='rotate(216 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='7' ry='13' fill='%23f4a7b9' opacity='0.9' transform='rotate(288 32 32)'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fdecd8' stroke='%23e05a7a' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23e8a45a'/%3E%3C/svg%3E"/>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Commit+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <style>
@@ -109,18 +109,7 @@
     .auto-banner .icon { font-size: 20px; flex-shrink: 0; animation: iconWobble 3s ease-in-out infinite; will-change: transform; }
     @keyframes iconWobble { 0%,100%{transform:rotate(0deg);} 25%{transform:rotate(-8deg);} 75%{transform:rotate(8deg);} }
     .auto-banner strong { display: block; font-size: 12px; font-weight: 700; color: var(--ink); font-family: "Noto Serif JP", serif; }
-    .auto-banner p strong { display: inline; }
     .auto-banner p { font-size: 11px; color: var(--ink-soft); margin-top: 5px; line-height: 1.8; font-family: "Commit Mono", monospace; }
-
-    /* ── Format switch ── */
-    .mode-switch { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-    .mode-btn { flex: 1; min-width: 200px; text-align: left; background: var(--mist); color: var(--ink); border: 2px solid var(--ink); border-radius: 13px; padding: 12px 16px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); font-family: "Zen Kaku Gothic New", sans-serif; transition: transform 0.15s, box-shadow 0.15s; }
-    .mode-btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
-    .mode-btn strong { display: block; font-size: 13px; }
-    .mode-btn span { display: block; font-size: 11px; margin-top: 3px; opacity: 0.75; }
-    .mode-btn.active { background: var(--sakura-deep); color: #fff; box-shadow: 4px 4px 0 var(--ink); }
-    .mode-btn.active span { opacity: 0.95; }
-    .mode-btn:disabled { cursor: wait; }
 
     /* ── Upload zone ── */
     .upload-zone { border: 2px dashed var(--sakura); border-radius: 16px; padding: 48px 24px; text-align: center; cursor: pointer; transition: all 0.3s cubic-bezier(0.16,1,0.3,1); position: relative; background: var(--sakura-pale); }
@@ -247,10 +236,10 @@
 
   <div class="container">
     <header>
-      <div class="badge"><span class="badge-dot"></span>🌸 OPS TOOL · v3</div>
+      <div class="badge"><span class="badge-dot"></span>🌸 OPS TOOL · v2</div>
       <h1>LS Data<br/><span class="accent">Formatter</span></h1>
       <p class="title-jp">君の膵臓をたべたい ・ multi-file edition</p>
-      <p class="subtitle">Merge multiple Zoom exports, export in the old or new format, and auto-split into files of 25,000 rows — all in your browser.</p>
+      <p class="subtitle">Merge multiple Zoom exports, convert to Exotel-ready format, and auto-split into files of 25,000 rows — all in your browser.</p>
       <div class="mood-strip">
         <span class="mood-pill">🌸 Sakura Fast</span>
         <span class="mood-pill">🌊 Multi-File</span>
@@ -271,42 +260,23 @@
         <div class="card-icon">⚙️</div>
         <div>
           <div class="card-title">Configuration</div>
-          <div class="card-subtitle">Pick the output format</div>
+          <div class="card-subtitle">Set your Zoom base URL</div>
         </div>
       </div>
-      <label>Output Format</label>
-      <div class="mode-switch">
-        <button type="button" class="mode-btn" id="modeOld" onclick="setMode('old')"><strong>Old format</strong><span>4 columns · +CC phone · full Zoom link</span></button>
-        <button type="button" class="mode-btn" id="modeNew" onclick="setMode('new')"><strong>New format</strong><span>All columns · +CC phone · full Zoom link</span></button>
-      </div>
-      <div>
-        <label>Zoom Webinar Base URL &nbsp;🔒</label>
-        <input type="text" id="baseUrl" value="https://zoom.us/webinar/register/" readonly style="cursor:default;opacity:0.7;background:#f7eef5;box-shadow:none;"/>
-      </div>
+      <label>Zoom Webinar Base URL &nbsp;🔒</label>
+      <input type="text" id="baseUrl" value="https://zoom.us/webinar/register/" readonly style="cursor:default;opacity:0.7;background:#f7eef5;box-shadow:none;"/>
       <div class="auto-banner">
         <div class="icon">🌸</div>
         <div>
-          <div class="only-old">
           <strong>Everything else is auto-detected from your CSVs</strong>
           <p>Zoom Webinar ID → from <code>zoomads</code> column<br/>
           Meeting ID → from <code>zoomid</code> column<br/>
           Country Code → from <code>CountryCode</code> column (per row)<br/>
           Output auto-splits at <strong>25,000 rows</strong> per file</p>
-          </div>
-          <div class="only-new">
-          <strong>All your columns are kept</strong>
-          <p><code>phone_number</code> → '+91-6289572538<br/>
-          <code>zoomads</code> → base URL + ID = full webinar link<br/>
-          Other values are not reformatted<br/>
-          Blank rows are removed<br/>
-          Duplicates removed by <code>phone_number</code><br/>
-          Output auto-splits at <strong>25,000 rows</strong> per file</p>
-          </div>
         </div>
       </div>
       <span class="help-toggle" onclick="toggleHelp()">🌸 How does this work?</span>
       <div class="help-box" id="helpBox">
-        <div class="only-old">
         <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Input columns used:</strong><br/>
         &nbsp;&nbsp;<span style="color:var(--sakura-deep)">Phone</span> + <span style="color:var(--sakura-deep)">CountryCode</span> → <code>'+91-9876543210</code><br/>
         &nbsp;&nbsp;<span style="color:var(--sakura-deep)">emailid</span> → passed through as-is<br/>
@@ -317,19 +287,6 @@
         &nbsp;&nbsp;Duplicates removed by phone number<br/>
         &nbsp;&nbsp;Output split into max 25,000 rows per file<br/><br/>
         <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Output columns:</strong> Phone, emailid, zoomads, zoomid
-        &nbsp;Old format also reads the new headers (phone_number, country_code).
-        </div>
-        <div class="only-new">
-        <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Input:</strong><br/>
-        &nbsp;&nbsp;CSVs in the new layout. <span style="color:var(--sakura-deep)">phone_number</span> and <span style="color:var(--sakura-deep)">emailid</span> are required.<br/><br/>
-        <strong style="color:var(--ink);font-family:'Noto Serif JP',serif;">Output:</strong><br/>
-        &nbsp;&nbsp;Every column in the same order<br/>
-        &nbsp;&nbsp;<span style="color:var(--sakura-deep)">phone_number</span> → '+91-6289572538<br/>
-        &nbsp;&nbsp;<span style="color:var(--sakura-deep)">zoomads</span> → base URL + ID = full webinar link<br/>
-        &nbsp;&nbsp;Other values unchanged apart from trimmed spaces<br/>
-        &nbsp;&nbsp;Multiple files merged, first copy of each phone kept<br/>
-        &nbsp;&nbsp;Rows without a phone number are dropped
-        </div>
       </div>
       <input type="hidden" id="zoomSuffix" value=""/>
       <input type="hidden" id="zoomMeetingId" value=""/>
@@ -354,7 +311,7 @@
         <input type="file" accept=".csv" id="csvFileDrop" multiple onchange="handleFileInputChange(event)"/>
         <span class="upload-emoji">🌸</span>
         <h3>Drop CSV files here, or click to browse</h3>
-        <p id="requiredHint"></p>
+        <p>Select multiple files at once &middot; Required: Phone &middot; emailid &middot; zoomads &middot; zoomid &middot; CountryCode</p>
       </div>
 
       <!-- File list -->
@@ -384,7 +341,7 @@
         <div class="card-icon">👀</div>
         <div>
           <div class="card-title">Output Preview</div>
-          <div class="card-subtitle">First 5 rows of the merged output</div>
+          <div class="card-subtitle">First 5 rows of merged converted data</div>
         </div>
       </div>
       <div class="stats" id="statsBar"></div>
@@ -417,7 +374,7 @@
     <div class="scene-divider">· · · · ·</div>
     <footer>
       <div class="footer-petals"><span>🌸</span><span>🌸</span><span>🌸</span><span>🌸</span><span>🌸</span></div><br/>
-      LS DATA FORMATTER &nbsp;·&nbsp; MULTI-FILE MERGE &nbsp;·&nbsp; EXOTEL READY &nbsp;·&nbsp; v3
+      LS DATA FORMATTER &nbsp;·&nbsp; MULTI-FILE MERGE &nbsp;·&nbsp; EXOTEL READY &nbsp;·&nbsp; v2
     </footer>
   </div>
 
@@ -433,12 +390,7 @@
     applyVisibilityState();
 
     const MAX_ROWS = 25000;
-    let sources = [];     // { name, text } every uploaded file, kept so the format can be switched
-    let fileEntries = []; // { name, rows, headers } files valid in the selected format
-    let mode = "new";
-    let exporting = false;
-    const OLD_COLS = ["Phone","emailid","zoomads","zoomid"];
-    try { if (localStorage.getItem("lsFormat") === "old") mode = "old"; } catch (e) {}
+    let fileEntries = []; // { name, rows, headers }
 
     function toggleHelp() { document.getElementById("helpBox").classList.toggle("open"); }
 
@@ -448,7 +400,7 @@
     zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
     zone.addEventListener("drop", e => {
       e.preventDefault(); zone.classList.remove("drag-over");
-      const files = Array.from(e.dataTransfer.files);
+      const files = Array.from(e.dataTransfer.files).filter(f => f.name.endsWith(".csv"));
       if (files.length) queueFiles(files);
     });
 
@@ -460,149 +412,112 @@
 
     function queueFiles(files) {
       files.forEach(file => {
-        if (!file.name.toLowerCase().endsWith(".csv")) {
-          showAlert("uploadAlert", "error", "⚠️ \"" + file.name + "\" is not a CSV file.");
+        if (!file.name.endsWith(".csv")) {
+          renderFileItem(file.name, null, "Not a CSV file", true);
+          return;
+        }
+        if (fileEntries.find(fe => fe.name === file.name)) {
+          showAlert("uploadAlert", "error", "⚠️ \"" + file.name + "\" is already in the list.");
           return;
         }
         const reader = new FileReader();
         reader.onload = ev => {
-          if (sources.some(f => f.name === file.name)) {
-            showAlert("uploadAlert", "error", "⚠️ \"" + file.name + "\" is already in the list.");
-            return;
+          const result = parseCSV(ev.target.result);
+          if (result.error) {
+            renderFileItem(file.name, null, result.error, true);
+          } else {
+            fileEntries.push({ name: file.name, rows: result.rows, headers: result.headers });
+            renderFileItem(file.name, result.rows.length, null, false);
+            autoDetectConfig(result.rows, result.headers);
+            refreshUI();
           }
-          sources.push({ name: file.name, text: ev.target.result });
-          rebuild();
         };
         reader.readAsText(file);
       });
-    }
-
-    // Reads the whole text at once so commas, quotes and line breaks inside quoted cells survive.
-    function readCSV(text) {
-      const records = []; let rec = [], cur = "", inQ = false;
-      text = text.replace(/^﻿/, "");
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i];
-        if (inQ) {
-          if (c !== '"') cur += c;
-          else if (text[i + 1] === '"') { cur += '"'; i++; }
-          else inQ = false;
-        }
-        else if (c === '"' && cur === "") inQ = true;
-        else if (c === ",") { rec.push(cur); cur = ""; }
-        else if (c === "\n" || c === "\r") {
-          if (c === "\r" && text[i + 1] === "\n") i++;
-          rec.push(cur); records.push(rec); rec = []; cur = "";
-        }
-        else cur += c;
-      }
-      if (cur !== "" || rec.length) { rec.push(cur); records.push(rec); }
-      return records.filter(r => r.some(v => v.trim()));
-    }
-
-    function phoneColumn(headers) {
-      if (mode === "new") return "phone_number";
-      return headers.includes("Phone") ? "Phone" : "phone_number";
+      document.getElementById("addMoreWrap").style.display = "block";
     }
 
     function parseCSV(text) {
-      const records = readCSV(text);
-      if (records.length < 2) return { error: "File is empty" };
-      const headers = records[0].map(h => h.trim());
-      const missing = [phoneColumn(headers), "emailid"].filter(c => !headers.includes(c));
-      if (missing.length) {
-        let msg = "Missing columns: " + missing.join(", ");
-        if (mode === "new" && headers.includes("Phone")) msg += " (this is an old-layout file, switch to Old format)";
-        return { error: msg };
-      }
-      const rows = records.slice(1).map(vals => {
-        const obj = {};
+      const lines = text.split(/\r\n|\r|\n/).filter(l => l.trim());
+      if (lines.length < 2) return { error: "File is empty" };
+      const headers = parseCSVLine(lines[0]).map(h => h.trim());
+      const missing = ["Phone","emailid"].filter(c => !headers.includes(c));
+      if (missing.length) return { error: "Missing columns: " + missing.join(", ") };
+      const rows = lines.slice(1).map(l => {
+        const vals = parseCSVLine(l), obj = {};
         headers.forEach((h, i) => { obj[h] = (vals[i] || "").trim(); });
         return obj;
-      });
+      }).filter(r => Object.values(r).some(v => v));
       return { headers, rows };
     }
 
-    // ── Rebuild the file list and everything below it for the selected format ──
-    function rebuild() {
-      fileEntries = [];
-      document.getElementById("fileList").innerHTML = "";
-      document.getElementById("uploadAlert").innerHTML = "";
-      document.getElementById("convertAlert").innerHTML = "";
-      sources.forEach(src => {
-        const result = parseCSV(src.text);
-        if (!result.error) fileEntries.push({ name: src.name, rows: result.rows, headers: result.headers });
-        renderFileItem(src.name, result.error ? null : result.rows.length, result.error || null);
-      });
-      autoDetectConfig();
-      document.getElementById("addMoreWrap").style.display = sources.length ? "block" : "none";
-      if (fileEntries.length) { refreshUI(); return; }
-      document.getElementById("mergeSummary").classList.remove("show");
-      document.getElementById("previewCard").style.display = "none";
-      document.getElementById("convertBtn").disabled = true;
-      document.getElementById("exportBtnLabel").textContent = "Export Merged CSV(s)  ↓";
+    function parseCSVLine(line) {
+      const res = []; let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (c === '"') { inQ = !inQ; }
+        else if (c === ',' && !inQ) { res.push(cur); cur = ""; }
+        else { cur += c; }
+      }
+      res.push(cur); return res;
     }
 
-    function setMode(next) {
-      if (exporting) return;
-      mode = next;
-      try { localStorage.setItem("lsFormat", mode); } catch (e) {}
-      document.getElementById("modeOld").classList.toggle("active", mode === "old");
-      document.getElementById("modeNew").classList.toggle("active", mode === "new");
-      document.querySelectorAll(".only-old").forEach(el => el.style.display = mode === "old" ? "" : "none");
-      document.querySelectorAll(".only-new").forEach(el => el.style.display = mode === "new" ? "" : "none");
-      document.getElementById("requiredHint").textContent = "Select multiple files at once · Required: " +
-        (mode === "old" ? "Phone · emailid · zoomads · zoomid · CountryCode" : "phone_number · emailid (all other columns are kept)");
-      rebuild();
-    }
-
-    function autoDetectConfig() {
-      let sfx = "", mid = "";
-      fileEntries.forEach(fe => {
-        const first = fe.rows[0] || {};
-        const ads = first["zoomads"] || "";
-        if (!sfx && ads) { const p = ads.split("/register/"); sfx = p.length > 1 ? p[1] : ads; }
-        if (!mid) mid = (first["zoomid"] || "").replace(/\s+/g, "");
-      });
-      document.getElementById("zoomSuffix").value = sfx;
-      document.getElementById("zoomMeetingId").value = mid;
+    function autoDetectConfig(rows, headers) {
+      if (headers.includes("zoomads") && !document.getElementById("zoomSuffix").value) {
+        const s = rows[0]["zoomads"] || "";
+        if (s.startsWith("http")) {
+          const p = s.split("/register/");
+          document.getElementById("zoomSuffix").value = p.length > 1 ? p[1] : s;
+        } else if (s) { document.getElementById("zoomSuffix").value = s; }
+      }
+      if (headers.includes("zoomid") && !document.getElementById("zoomMeetingId").value) {
+        const s = (rows[0]["zoomid"] || "").replace(/\s+/g, "");
+        if (s) document.getElementById("zoomMeetingId").value = s;
+      }
     }
 
     // ── File item rendering ──
-    function escapeHTML(v) {
-      return String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    function renderFileItem(name, rowCount, errorMsg) {
+    function renderFileItem(name, rowCount, errorMsg, isError) {
+      const list = document.getElementById("fileList");
+      const itemId = "fi_" + name.replace(/[^a-z0-9]/gi, "_");
+      if (document.getElementById(itemId)) return; // already exists
       const el = document.createElement("div");
-      el.className = "file-item " + (errorMsg ? "err" : "ok");
+      el.className = "file-item " + (isError ? "err" : "ok");
+      el.id = itemId;
+      el.style.animationDelay = (fileEntries.length * 0.05) + "s";
       const shortName = name.length > 42 ? name.slice(0,39) + "..." : name;
       el.innerHTML =
-        '<span class="fi-icon">' + (errorMsg ? "❌" : "✅") + '</span>' +
+        '<span class="fi-icon">' + (isError ? "❌" : "✅") + '</span>' +
         '<div class="fi-info">' +
-          '<span class="fi-name" title="' + escapeHTML(name) + '">🌸 ' + escapeHTML(shortName) + '</span>' +
+          '<span class="fi-name" title="' + name + '">🌸 ' + shortName + '</span>' +
           (rowCount !== null ? '<span class="fi-meta">' + rowCount.toLocaleString() + ' rows loaded</span>' : '') +
-          (errorMsg ? '<span class="fi-meta err-meta">' + escapeHTML(errorMsg) + '</span>' : '') +
+          (errorMsg ? '<span class="fi-meta err-meta">' + errorMsg + '</span>' : '') +
         '</div>' +
-        '<button class="fi-remove">✕ Remove</button>';
-      el.querySelector(".fi-remove").addEventListener("click", () => removeFile(name));
-      document.getElementById("fileList").appendChild(el);
+        (!isError ? '<button class="fi-remove" onclick="removeFile(\'' + CSS.escape(name) + '\', \'' + itemId + '\')">✕ Remove</button>' : '');
+      list.appendChild(el);
     }
 
-    function removeFile(name) {
-      if (exporting) return;
-      sources = sources.filter(f => f.name !== name);
-      rebuild();
+    function removeFile(name, itemId) {
+      fileEntries = fileEntries.filter(fe => fe.name !== name);
+      const el = document.getElementById(itemId);
+      if (el) el.remove();
+      refreshUI();
+      if (fileEntries.length === 0) {
+        document.getElementById("addMoreWrap").style.display = "none";
+        document.getElementById("mergeSummary").classList.remove("show");
+        document.getElementById("previewCard").style.display = "none";
+        document.getElementById("convertBtn").disabled = true;
+        document.getElementById("exportBtnLabel").textContent = "Export Merged CSV(s) \u00a0\u2193";
+        document.getElementById("uploadAlert").innerHTML = "";
+      }
     }
 
     // ── Merge logic ──
     function getMergedRows() {
       const seen = new Set(), out = [];
       fileEntries.forEach(fe => {
-        const col = phoneColumn(fe.headers);
         fe.rows.forEach(row => {
-          let key = (row[col] || "").replace(/[^0-9]/g, "");
-          if (key && mode === "new") key = formatPhone(key, row["country_code"]);
+          const key = (row["Phone"] || "").replace(/[^0-9]/g, "");
           if (!key || seen.has(key)) return;
           seen.add(key);
           out.push(row);
@@ -622,44 +537,6 @@
       return files;
     }
 
-    // ── Output columns, rows and file names for the selected format ──
-    function outputColumns() {
-      if (mode === "old") return OLD_COLS;
-      return [...new Set(fileEntries.flatMap(fe => fe.headers))];
-    }
-
-    function zoomLink(value) {
-      let base = document.getElementById("baseUrl").value.trim();
-      if (!base.endsWith("/")) base += "/";
-      let suffix = value || document.getElementById("zoomSuffix").value.trim();
-      if (suffix.startsWith("http")) { const p = suffix.split("/register/"); if (p.length < 2) return suffix; suffix = p[1]; }
-      return suffix ? base + suffix : "";
-    }
-
-    function outputRow(row) {
-      if (mode === "old") return convertRow(row);
-      const out = { ...row, phone_number: formatPhone(row["number_without_country_code"] || row["phone_number"], row["country_code"]) };
-      if ("zoomads" in row) out.zoomads = zoomLink(row["zoomads"]);
-      return out;
-    }
-
-    function outputName(part, parts) {
-      const d = new Date(), two = n => String(n).padStart(2, "0");
-      const today = d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
-      return (mode === "old" ? "ls_data_" : "exo_merged_zoom_data_") + today + (parts > 1 ? "_part" + part : "") + ".csv";
-    }
-
-    function buildCSV(cols, rows) {
-      // Old format quotes every value; new format quotes only where needed, like the source file.
-      const cell = v => {
-        v = String(v || "");
-        return (mode === "old" || /[",\r\n]/.test(v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
-      };
-      const eol = mode === "old" ? "\n" : "\r\n";
-      const head = mode === "old" ? cols.join(",") : cols.map(cell).join(",");
-      return head + eol + rows.map(r => cols.map(c => cell(r[c])).join(",") + eol).join("");
-    }
-
     // ── Refresh all UI after file list changes ──
     function refreshUI() {
       if (fileEntries.length === 0) return;
@@ -667,7 +544,7 @@
       const totalIn = fileEntries.reduce((s, fe) => s + fe.rows.length, 0);
       const dupes = totalIn - merged.length;
       const splits = planSplits(merged.length);
-      const cols = outputColumns();
+      const today = new Date().toISOString().slice(0, 10);
 
       // Merge summary chips
       document.getElementById("mergeSummary").classList.add("show");
@@ -680,7 +557,7 @@
       document.getElementById("outFilesPreview").innerHTML = splits.map(f =>
         '<div class="out-file-row">' +
           '<span class="out-badge">FILE ' + f.index + '</span>' +
-          '<span class="out-name">' + outputName(f.index, splits.length) + '</span>' +
+          '<span class="out-name">ls_data_' + today + (splits.length > 1 ? '_part' + f.index : '') + '.csv</span>' +
           '<span class="out-rows-count">' + f.count.toLocaleString() + ' rows</span>' +
         '</div>'
       ).join('');
@@ -694,12 +571,13 @@
       document.getElementById("statsBar").innerHTML =
         '<div class="stat"><strong>' + merged.length.toLocaleString() + '</strong><span>Unique Rows</span></div>' +
         '<div class="stat"><strong>' + fileEntries.length + '</strong><span>Input Files</span></div>' +
-        '<div class="stat"><strong>' + cols.length + '</strong><span>Output Cols</span></div>' +
+        '<div class="stat"><strong>4</strong><span>Output Cols</span></div>' +
         '<div class="stat"><strong>' + splits.length + '</strong><span>Output Files</span></div>';
 
-      const preview = merged.slice(0, 5).map(outputRow);
-      let html = '<thead><tr>' + cols.map(c => '<th>' + escapeHTML(c) + '</th>').join('') + '</tr></thead><tbody>';
-      preview.forEach(row => { html += '<tr>' + cols.map(c => { const v = escapeHTML(row[c]||''); return '<td title="' + v + '">' + v + '</td>'; }).join('') + '</tr>'; });
+      const cols = ["Phone","emailid","zoomads","zoomid"];
+      const preview = merged.slice(0, 5).map(convertRow);
+      let html = '<thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>';
+      preview.forEach(row => { html += '<tr>' + cols.map(c => '<td title="' + (row[c]||'') + '">' + (row[c]||'') + '</td>').join('') + '</tr>'; });
       document.getElementById("previewTable").innerHTML = html + '</tbody>';
 
       // Export button
@@ -726,12 +604,12 @@
     }
 
     function convertRow(row) {
-      const cc = (row["CountryCode"] || row["countrycode"] || row["country_code"] || "91").replace(/[^0-9]/g, "");
+      const cc = (row["CountryCode"] || row["countrycode"] || "91").replace(/[^0-9]/g, "");
       let base = document.getElementById("baseUrl").value.trim();
       if (!base.endsWith("/")) base += "/";
       const sfx = document.getElementById("zoomSuffix").value.trim();
       const mid = document.getElementById("zoomMeetingId").value.trim();
-      const phone = formatPhone(row["Phone"] || row["phone_number"] || "", cc);
+      const phone = formatPhone(row["Phone"] || "", cc);
       const email = row["emailid"] || "";
       let suffix = (row["zoomads"] || "") || sfx;
       if (suffix.startsWith("http")) { const p = suffix.split("/register/"); suffix = p.length > 1 ? p[1] : suffix; }
@@ -751,13 +629,12 @@
       const lbl = document.getElementById("progressLabel");
       const btn = document.getElementById("convertBtn");
       btn.disabled = true;
-      exporting = true;
-      document.getElementById("modeOld").disabled = document.getElementById("modeNew").disabled = true;
       wrap.classList.add("show");
 
-      const cols = outputColumns();
+      const cols = ["Phone","emailid","zoomads","zoomid"];
       const total = merged.length;
       const splits = planSplits(total);
+      const today = new Date().toISOString().slice(0, 10);
 
       // Convert all rows in chunks with progress
       const converted = [];
@@ -765,7 +642,7 @@
       await new Promise(resolve => {
         function chunk() {
           const end = Math.min(i + 600, total);
-          for (; i < end; i++) converted.push(outputRow(merged[i]));
+          for (; i < end; i++) converted.push(convertRow(merged[i]));
           const pct = Math.round(i / total * 100);
           fill.style.width = pct + "%";
           lbl.textContent = "🌸 Converting... " + pct + "% (" + i.toLocaleString() + " / " + total.toLocaleString() + " rows)";
@@ -777,12 +654,15 @@
       // Download each split file
       for (let fi = 0; fi < splits.length; fi++) {
         const sp = splits[fi];
-        const csv = buildCSV(cols, converted.slice(sp.start, sp.end));
+        let csv = cols.join(",") + "\n";
+        converted.slice(sp.start, sp.end).forEach(row => {
+          csv += cols.map(c => '"' + (row[c]||"").replace(/"/g,'""') + '"').join(",") + "\n";
+        });
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = outputName(sp.index, splits.length);
+        a.download = "ls_data_" + today + (splits.length > 1 ? "_part" + sp.index : "") + ".csv";
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -798,11 +678,7 @@
       showAlert("convertAlert", "success", msg);
       lbl.textContent = "🌸 Complete! " + splits.length + " file(s) downloaded.";
       launchSakuraBurst();
-      setTimeout(() => {
-        fill.style.width = "0%"; wrap.classList.remove("show"); btn.disabled = false;
-        exporting = false;
-        document.getElementById("modeOld").disabled = document.getElementById("modeNew").disabled = false;
-      }, 2500);
+      setTimeout(() => { fill.style.width = "0%"; wrap.classList.remove("show"); btn.disabled = false; }, 2500);
     }
 
     function launchSakuraBurst() {
@@ -828,8 +704,6 @@
       w.innerHTML = "";
       w.appendChild(d);
     }
-
-    setMode(mode);
   </script>
 </body>
 </html>
